@@ -376,7 +376,7 @@ function addSpaceFromAxis(
 
   // Step 1: Choose a random vector that is not parallel to the original
   otherVectorHelper.set(0, 1, 0)
-  if (axisHelper.dot(otherVectorHelper) > 0.99) {
+  if (Math.abs(axisHelper.dot(otherVectorHelper)) > 0.99) {
     otherVectorHelper.set(0, 0, 1) // Change the random vector if it's too parallel
   }
 
