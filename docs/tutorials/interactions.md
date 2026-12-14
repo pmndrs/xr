@@ -39,6 +39,34 @@ The `pointerEventsType` property allows to blacklist or whitelist pointer events
 
 The `pointerEventsOrder` allows to overwrite the sorting order, similar to how `renderOrder` allows to overwrite the rendering order in threejs. The default pointer events order is `0`. Setting it to a value greater than `0` will ensure it is intersected before anything with a lower pointer events order. Setting `pointerEventsOrder` is helpful for building an interactive x-ray object that is always rendered above anything else and should, therefore, always be interacted with first. For instance, this can be used to build controls that are overlayed over the object that they control.
 
+## Click timing for different pointers
+
+`clickThresholdMs` sets the maximum time between pressing and releasing a button for a click. The default is 300 ms. A controller trigger may take longer to release than a mouse button.
+
+Configure the controller ray on the XR store and the canvas's HTML pointer events on `PointerEvents`. The two settings are independent. In this example, a 400 ms press on the same object can trigger a controller ray click, but exceeds the mouse threshold.
+
+```tsx
+import { Canvas } from '@react-three/fiber'
+import { createXRStore, noEvents, PointerEvents, XR } from '@react-three/xr'
+
+const store = createXRStore({ controller: { rayPointer: { clickThresholdMs: 500 } } })
+
+function App() {
+  return (
+    <Canvas events={noEvents}>
+      <PointerEvents clickThresholdMs={300} />
+      <XR store={store}>
+        <mesh position-z={-2} onClick={() => console.log('Clicked')}>
+          <boxGeometry />
+        </mesh>
+      </XR>
+    </Canvas>
+  )
+}
+```
+
+For a custom controller, pass `clickThresholdMs` directly to `DefaultXRInputSourceRayPointer`. Other pointers, such as the grab pointer, keep their own thresholds.
+
 ## Pointer Capture
 
 Another concept that @react-three/fiber leverages from the web is pointer captures. Pointer captures allow to force all consecutive events to be emitted to a specific object, even if that object is not intersected. This is useful for building dragging interactions without a complex global state. Typically, a pointer capture is set using `object.setPointerCapture` in the event handler of `onPointerDown` with the `pointerId` of the pointer that pressed on the object.
