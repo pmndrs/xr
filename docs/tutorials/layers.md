@@ -41,6 +41,17 @@ export function App() {
 }
 ```
 
+For a side-by-side video, use the dimensions of **one eye** to choose the layer's aspect ratio.
+For example, a 3840 × 1080 frame contains two 1920 × 1080 views:
+
+```tsx
+<XRLayer position={[0, 1.5, -2]} scale={[1.6, 0.9, 1]} src={video} layout="stereo-left-right" />
+```
+
+Use `layout="stereo-top-bottom"` for vertically stacked views. The left eye sees the left or top half by default.
+Set `invertStereo` if the video stores the right eye first. Without native layers the mesh shows one view per eye,
+and a desktop preview shows the left eye.
+
 Instead of images and videos, Layers can also be used to display dynamically rendered content. The following example illustrates how to render a red cube onto the layer. This scene will be re-rendered every frame, allowing for fully dynamic content.
 
 ```tsx

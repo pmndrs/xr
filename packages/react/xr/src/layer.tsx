@@ -5,6 +5,7 @@ import {
   createXRLayerRenderTarget,
   getXRLayerSrcTexture,
   setupXRImageLayer,
+  setupXRLayerFallback,
   setXRLayerRenderTarget,
   updateXRLayerProperties,
   updateXRLayerTransform,
@@ -333,24 +334,24 @@ export const FallbackXRLayerImplementation = forwardRef<
     dpr: number
     renderTargetRef: MutableRefObject<WebGLRenderTarget | undefined>
   }
->(({ src, renderTargetRef, dpr, renderOrder, pixelWidth, pixelHeight, ...props }, ref) => {
+>(({ src, renderTargetRef, dpr, renderOrder, pixelWidth, pixelHeight, layout, invertStereo, ...props }, ref) => {
   const materialRef = useRef<MeshBasicMaterial>(null)
   useEffect(() => {
     if (materialRef.current == null) {
       return
     }
     const resolvedSrc = src ?? (renderTargetRef.current = createXRLayerRenderTarget(pixelWidth, pixelHeight, dpr))
-    const texture = getXRLayerSrcTexture(resolvedSrc)
-    materialRef.current.map = texture
-    materialRef.current.needsUpdate = true
+    const cleanup = setupXRLayerFallback(materialRef.current, getXRLayerSrcTexture(resolvedSrc), {
+      layout,
+      invertStereo,
+    })
     return () => {
+      cleanup()
       if (resolvedSrc instanceof WebGLRenderTarget) {
         resolvedSrc.dispose()
-        return
       }
-      texture.dispose()
     }
-  }, [src, pixelWidth, pixelHeight, dpr, renderTargetRef])
+  }, [src, pixelWidth, pixelHeight, dpr, renderTargetRef, layout, invertStereo])
   return (
     <mesh ref={ref} {...props}>
       <meshBasicMaterial ref={materialRef} toneMapped={false} />

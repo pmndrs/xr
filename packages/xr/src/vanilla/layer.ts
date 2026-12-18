@@ -4,6 +4,7 @@ import {
   createXRLayerGeometry,
   getXRLayerSrcTexture,
   setupXRImageLayer,
+  setupXRLayerFallback,
   updateXRLayerProperties,
   updateXRLayerTransform,
   waitForXRLayerSrcSize,
@@ -47,11 +48,7 @@ export class XRLayer extends Mesh<BufferGeometry, MeshBasicMaterial> {
         this.renderOrder = layersEnabled ? -Infinity : 0
 
         if (!layersEnabled) {
-          this.material.colorWrite = true
-          const texture = getXRLayerSrcTexture(options.src)
-          this.material.map = texture
-          this.material.needsUpdate = true
-          this.cleanup = options.src instanceof WebGLRenderTarget ? () => {} : () => texture.dispose()
+          this.cleanup = setupXRLayerFallback(this.material, getXRLayerSrcTexture(options.src), options)
           return
         }
 

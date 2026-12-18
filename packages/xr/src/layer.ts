@@ -4,6 +4,7 @@ import {
   HalfFloatType,
   LinearFilter,
   Matrix4,
+  MeshBasicMaterial,
   Object3D,
   PlaneGeometry,
   Quaternion,
@@ -288,6 +289,36 @@ export function getXRLayerSrcTexture(src: XRLayerSrc): Texture {
   texture.colorSpace = SRGBColorSpace
   texture.needsUpdate = true
   return texture
+}
+
+export function setupXRLayerFallback(
+  material: MeshBasicMaterial,
+  texture: Texture,
+  { layout, invertStereo }: XRLayerOptions,
+) {
+  material.map = texture
+  material.needsUpdate = true
+  const previous = material.onBeforeRender
+  // Render targets belong to the caller and may also be sampled by other materials.
+  if (!texture.isRenderTargetTexture && (layout === 'stereo-left-right' || layout === 'stereo-top-bottom')) {
+    const horizontal = layout === 'stereo-left-right'
+    texture.repeat.set(horizontal ? 0.5 : 1, horizontal ? 1 : 0.5)
+    material.onBeforeRender = (renderer, scene, camera, geometry, object, group) => {
+      previous.call(material, renderer, scene, camera, geometry, object, group)
+      // A desktop preview has a single camera. Show the left eye there.
+      const rightEye = renderer.xr.isPresenting && camera === renderer.xr.getCamera().cameras[1]
+      const second = rightEye !== (invertStereo ?? false)
+      texture.offset.set(horizontal && second ? 0.5 : 0, !horizontal && !second ? 0.5 : 0)
+    }
+  }
+  return () => {
+    material.onBeforeRender = previous
+    material.map = null
+    material.needsUpdate = true
+    if (!texture.isRenderTargetTexture) {
+      texture.dispose()
+    }
+  }
 }
 
 function writeContentToXRLayer(
