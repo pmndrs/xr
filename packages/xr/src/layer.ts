@@ -170,7 +170,8 @@ export function setXRLayerRenderTarget(
 ) {
   if (layerEntry != null && frame != null) {
     const subImage = renderer.xr.getBinding().getSubImage(layerEntry.layer, frame)
-    renderer.setRenderTargetTextures(renderTarget, subImage.colorTexture)
+    // Three.js uses undefined to allocate its own depth buffer for color-only layers.
+    renderer.setRenderTargetTextures(renderTarget, subImage.colorTexture, subImage.depthStencilTexture ?? undefined)
   }
   renderer.setRenderTarget(renderTarget)
 }
@@ -359,10 +360,12 @@ export function getLayerShape(layer: XRCylinderLayer | XRQuadLayer | XREquirectL
 }
 
 export function createXRLayerRenderTarget(pixelWidth: number, pixelHeight: number, dpr: number) {
-  return new WebGLRenderTarget(pixelWidth * dpr, pixelHeight * dpr, {
+  const width = pixelWidth * dpr
+  const height = pixelHeight * dpr
+  return new WebGLRenderTarget(width, height, {
     minFilter: LinearFilter,
     magFilter: LinearFilter,
     type: HalfFloatType,
-    depthTexture: new DepthTexture(pixelWidth, pixelHeight),
+    depthTexture: new DepthTexture(width, height),
   })
 }
